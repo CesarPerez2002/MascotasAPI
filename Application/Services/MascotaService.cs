@@ -64,9 +64,15 @@ public class MascotaService : IMascotaService
 
         ValidarEnumeraciones(dto.Sexo, dto.Tamano);
 
+        var nombre = dto.Nombre.Trim();
+
+        if (await _repository.ExisteNombreAsync(nombre))
+            throw new InvalidOperationException(
+                $"Ya existe una mascota con el nombre '{nombre}'.");
+
         var mascota = new Mascota
         {
-            Nombre = dto.Nombre.Trim(),
+            Nombre = nombre,
             EspecieId = dto.EspecieId,
             Raza = string.IsNullOrWhiteSpace(dto.Raza)
                 ? "Mestizo"
@@ -100,7 +106,13 @@ public class MascotaService : IMascotaService
         if (!Enum.IsDefined(typeof(Domain.Enums.EstadoMascota), dto.Estado))
             throw new ArgumentException("El estado seleccionado no es válido.");
 
-        mascota.Nombre = dto.Nombre.Trim();
+        var nombre = dto.Nombre.Trim();
+
+        if (await _repository.ExisteNombreAsync(nombre, id))
+            throw new InvalidOperationException(
+                $"Ya existe una mascota con el nombre '{nombre}'.");
+
+        mascota.Nombre = nombre;
         mascota.EspecieId = dto.EspecieId;
         mascota.Raza = string.IsNullOrWhiteSpace(dto.Raza)
             ? "Mestizo"

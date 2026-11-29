@@ -95,6 +95,22 @@ GET {{Api_HostAddress}}/api/Mascotas/999999
 ### Eliminar mascota (204; también borra su imagen y video del disco)
 DELETE {{Api_HostAddress}}/api/Mascotas/{{MascotaId}}
 
+### Error 409: nombre duplicado (conflicto de negocio)
+POST {{Api_HostAddress}}/api/Mascotas
+Content-Type: application/json
+
+{
+  "nombre": "Max",
+  "especieId": {{EspecieId}},
+  "raza": "Mestizo",
+  "edadMeses": 5,
+  "sexo": 0,
+  "tamano": 0,
+  "vacunada": false,
+  "esterilizada": false,
+  "historia": "Prueba de conflicto."
+}
+
 ### Nota: 409 Conflict
-# El middleware de la API devuelve 409 para conflictos de negocio.
+# El middleware convierte InvalidOperationException en 409 con body ProblemDetails.
 # La app Android traduce 400, 404 y 409 a mensajes claros en Repositorio.java.

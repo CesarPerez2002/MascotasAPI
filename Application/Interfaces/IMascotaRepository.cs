@@ -14,6 +14,8 @@ public interface IMascotaRepository
 
     Task<bool> ExisteEspecieAsync(int especieId);
 
+    Task<bool> ExisteNombreAsync(string nombre, int? idExcluir = null);
+
     Task AgregarAsync(Mascota mascota);
 
     Task EliminarAsync(Mascota mascota);

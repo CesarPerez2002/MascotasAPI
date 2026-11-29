@@ -1,0 +1,405 @@
+{
+  "info": {
+    "_postman_id": "b7f4c2a1-6d90-4e11-9c3a-4d8e1f2a6b10",
+    "name": "MascotasAPI",
+    "description": "Colección para probar MascotasAPI desde Postman, igual que desde Scalar.\n\n1) Importa esta colección y el archivo MascotasAPI.postman_environment.json.\n2) Selecciona el ambiente 'MascotasAPI - Local'.\n3) Con la API corriendo en http://localhost:5176, ejecuta las peticiones en orden.\n4) En 'Subir video MP4', abre Body > form-data y selecciona tu archivo .mp4 en la fila 'archivo'.\n\nVariables: baseUrl, mascotaId, especieId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Especies",
+      "item": [
+        {
+          "name": "Listar especies (semilla)",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Especies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Especies"]
+            },
+            "description": "Devuelve el catálogo de especies. Útil para saber el especieId válido (1 = Perro)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mascotas - CRUD",
+      "item": [
+        {
+          "name": "Lista paginada",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar y filtrar",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas?search=luna&especieId={{especieId}}&page=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas"],
+              "query": [
+                { "key": "search", "value": "luna" },
+                { "key": "especieId", "value": "{{especieId}}" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalle por id",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Crear mascota",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Luna\",\n  \"especieId\": {{especieId}},\n  \"raza\": \"Mestizo\",\n  \"edadMeses\": 8,\n  \"sexo\": 1,\n  \"tamano\": 1,\n  \"vacunada\": true,\n  \"esterilizada\": false,\n  \"historia\": \"Rescatada en el refugio, muy cariñosa.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas"]
+            },
+            "description": "Respuesta 201 Created con cabecera Location. Copia el id devuelto a la variable mascotaId para las demás peticiones."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', function () { pm.response.to.have.status(201); });",
+                  "var id = pm.response.json().id;",
+                  "if (id) pm.collectionVariables.set('mascotaId', id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar mascota",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Luna Actualizada\",\n  \"especieId\": {{especieId}},\n  \"raza\": \"Mestizo\",\n  \"edadMeses\": 9,\n  \"sexo\": 1,\n  \"tamano\": 1,\n  \"vacunada\": true,\n  \"esterilizada\": true,\n  \"historia\": \"Ya esterilizada, lista para adopción.\",\n  \"estado\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar mascota",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}"]
+            },
+            "description": "Borra la mascota y también su imagen y video del disco."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Imagen Base64",
+      "item": [
+        {
+          "name": "Subir imagen Base64",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreArchivo\": \"foto.png\",\n  \"imagenBase64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/imagen-base64",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "imagen-base64"]
+            },
+            "description": "JPG, PNG o WebP, máximo 5 MB. El Base64 no se guarda en la tabla, solo la ruta del archivo."
+          }
+        },
+        {
+          "name": "Descargar imagen",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "image/png" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/imagen",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "imagen"]
+            }
+          }
+        },
+        {
+          "name": "Quitar imagen",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/imagen",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "imagen"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Video MP4",
+      "item": [
+        {
+          "name": "Subir video MP4",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": "video.mp4",
+                  "description": "Selecciona aquí tu archivo .mp4 (máx. 30 MB). La clave debe ser exactamente 'archivo'."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/video",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "video"]
+            },
+            "description": "No escribas el header Content-Type a mano: Postman genera multipart/form-data con su boundary. Respuesta esperada: 204 No Content."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver video",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "video/mp4" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/video",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "video"]
+            }
+          }
+        },
+        {
+          "name": "Ver video con rangos (206)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "video/mp4" },
+              { "key": "Range", "value": "bytes=0-1023" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/video",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "video"]
+            }
+          }
+        },
+        {
+          "name": "Quitar video",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/video",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "video"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Casos de error",
+      "item": [
+        {
+          "name": "400 - Paginación inválida",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas?page=0&pageSize=200",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "pageSize", "value": "200" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 - Mascota inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "999999"]
+            }
+          }
+        },
+        {
+          "name": "415 - imagen con formato no soportado",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreArchivo\": \"documento.txt\",\n  \"imagenBase64\": \"SGVsbG8=\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/imagen-base64",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "imagen-base64"]
+            }
+          }
+        },
+        {
+          "name": "400 - Base64 inválido",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreArchivo\": \"Images.jpeg\",\n  \"imagenBase64\": \"esto-no-es-base64\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas/{{mascotaId}}/imagen-base64",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas", "{{mascotaId}}", "imagen-base64"]
+            }
+          }
+        },
+        {
+          "name": "409 - Nombre duplicado",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{nombreExistente}}\",\n  \"especieId\": {{especieId}},\n  \"raza\": \"Mestizo\",\n  \"edadMeses\": 5,\n  \"sexo\": 0,\n  \"tamano\": 0,\n  \"vacunada\": false,\n  \"esterilizada\": false,\n  \"historia\": \"Prueba de conflicto de negocio.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Mascotas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "Mascotas"]
+            },
+            "description": "Crea una mascota con un nombre que ya existe. El servicio lanza InvalidOperationException y el middleware responde 409 Conflict: { title: 'Conflicto', status: 409, detail: 'Ya existe una mascota con el nombre ...', instance: '/api/Mascotas' }."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Cuerpo ProblemDetails', function () { pm.expect(pm.response.json().title).to.eql('Conflicto'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5176", "type": "string" },
+    { "key": "mascotaId", "value": "2", "type": "string" },
+    { "key": "especieId", "value": "1", "type": "string" },
+    { "key": "nombreExistente", "value": "Max", "type": "string" }
+  ]
+}

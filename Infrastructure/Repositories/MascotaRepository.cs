@@ -60,6 +60,18 @@ public class MascotaRepository : IMascotaRepository
             .AnyAsync(e => e.Id == especieId);
     }
 
+    public async Task<bool> ExisteNombreAsync(
+        string nombre,
+        int? idExcluir = null)
+    {
+        var nombreNormalizado = nombre.Trim().ToLower();
+
+        return await _context.Mascotas
+            .AnyAsync(m =>
+                m.Nombre.Trim().ToLower() == nombreNormalizado &&
+                (!idExcluir.HasValue || m.Id != idExcluir.Value));
+    }
+
     public async Task AgregarAsync(Mascota mascota)
     {
         await _context.Mascotas.AddAsync(mascota);
