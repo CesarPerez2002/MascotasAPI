@@ -40,6 +40,12 @@ Confirmar  eliminar <img width="1080" height="2400" alt="07_confirmar_borrado" s
 
 Lista final <img width="1080" height="2400" alt="08_lista_final" src="https://github.com/user-attachments/assets/fc39e8c6-7de2-47c1-a0c5-d55f625a1f59" />
 
+## Video de demostración
+
+El video muestra el funcionamiento de la app: tomar una foto con la cámara, subir un video desde la galería y escuchar la ficha de la mascota con texto a voz.
+
+[Ver el video de demostración](https://drive.google.com/file/d/1nhIZbYaHBMEBfkpjprouuTA9lid5xulR/view?usp=sharing)
+
 
 
 
