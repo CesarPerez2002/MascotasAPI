@@ -480,3 +480,30 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# ===== Android / Gradle =====
+MascotasAndroid/.gradle/
+MascotasAndroid/build/
+MascotasAndroid/app/build/
+MascotasAndroid/local.properties
+MascotasAndroid/.idea/
+MascotasAndroid/captures/
+.gradle/
+*.iml
+*.apk
+*.aab
+
+# ===== En el repositorio solo va el codigo y el informe =====
+Entregables/*.pdf
+Entregables/*.apk
+docs/capturas/
+docs/postman/
+docs/guion-video-demo.md
+
+# ===== Archivos subidos en tiempo de ejecucion =====
+Api/Archivos/
+
+# ===== Respaldos y empaquetados locales =====
+MascotasAndroid_respaldo_20261122/
+*.rar
+cotas en Android*

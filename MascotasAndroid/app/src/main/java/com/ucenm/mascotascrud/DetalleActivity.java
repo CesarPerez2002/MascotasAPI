@@ -8,12 +8,17 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.MediaController;
 import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.VideoView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -23,13 +28,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Locale;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 
-/** Detalle de la mascota: edición, borrado, imagen Base64 y video MP4. */
+/** Detalle de la mascota: edición, borrado, imagen Base64, video MP4 y lectura en voz alta. */
 public class DetalleActivity extends AppCompatActivity {
 
     private static final int CODIGO_EDITAR = 2;
@@ -39,6 +45,11 @@ public class DetalleActivity extends AppCompatActivity {
     private ActivityResultLauncher<String> selectorVideo;
     private ImageView vistaFoto;
     private ProgressBar cargando;
+
+    private TextToSpeech voz;
+    private boolean vozLista;
+    private float velocidadVoz = 1.0f;
+    private TextView textoVelocidad;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +65,7 @@ public class DetalleActivity extends AppCompatActivity {
 
         vistaFoto = findViewById(R.id.detalleFoto);
         cargando = findViewById(R.id.detalleCargando);
+        textoVelocidad = findViewById(R.id.textoVelocidad);
 
         selectorImagen = registerForActivityResult(
                 new ActivityResultContracts.GetContent(), uri -> {
@@ -84,13 +96,118 @@ public class DetalleActivity extends AppCompatActivity {
         findViewById(R.id.botonEliminarVideo).setOnClickListener(v ->
                 borrarArchivo(Repositorio.eliminarVideo(this, mascota.id), "video"));
 
+        configurarVoz();
+
         pintar();
         cargarImagen();
     }
 
+    @Override
+    protected void onDestroy() {
+        if (voz != null) {
+            voz.shutdown();
+            voz = null;
+        }
+        super.onDestroy();
+    }
+
+    private void configurarVoz() {
+        SeekBar control = findViewById(R.id.velocidadVoz);
+        control.setMax(200);
+        control.setProgress(100);
+        actualizarEtiquetaVelocidad();
+        control.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progreso, boolean delUsuario) {
+                int paso = Math.max(50, Math.round(progreso / 25f) * 25);
+                velocidadVoz = paso / 100f;
+                actualizarEtiquetaVelocidad();
+                if (delUsuario && voz != null) {
+                    voz.setSpeechRate(velocidadVoz);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+
+        findViewById(R.id.botonEscuchar).setOnClickListener(v -> hablarFicha());
+        findViewById(R.id.botonDetenerLectura).setOnClickListener(v -> {
+            if (voz != null) {
+                voz.stop();
+            }
+        });
+
+        voz = new TextToSpeech(this, estado -> {
+            if (estado != TextToSpeech.SUCCESS) {
+                vozLista = false;
+                return;
+            }
+            int resultado = voz.setLanguage(new Locale("es", "HN"));
+            if (resultado == TextToSpeech.LANG_NOT_SUPPORTED
+                    || resultado == TextToSpeech.LANG_MISSING_DATA) {
+                resultado = voz.setLanguage(Locale.forLanguageTag("es-ES"));
+            }
+            if (resultado == TextToSpeech.LANG_NOT_SUPPORTED
+                    || resultado == TextToSpeech.LANG_MISSING_DATA) {
+                voz.setLanguage(Locale.forLanguageTag("es"));
+            }
+            voz.setSpeechRate(velocidadVoz);
+            // Aunque no haya datos en español, el motor puede leer con el idioma por defecto.
+            vozLista = true;
+        });
+    }
+
+    private void actualizarEtiquetaVelocidad() {
+        textoVelocidad.setText(getString(
+                R.string.velocidad_lectura, String.format(Locale.US, "%.2f", velocidadVoz)));
+    }
+
+    private void hablarFicha() {
+        if (voz == null || !vozLista) {
+            Toast.makeText(this, R.string.voz_no_disponible, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (mascota == null) {
+            return;
+        }
+        voz.setSpeechRate(velocidadVoz);
+        String ficha = getString(R.string.ficha_voz,
+                mascota.nombre,
+                obtenerEspecie(),
+                mascota.raza,
+                mascota.edadMeses,
+                Utilidades.sexo(mascota.sexo),
+                Utilidades.tamano(mascota.tamano),
+                mascota.vacunada ? "vacunada" : "sin vacunar",
+                mascota.esterilizada ? "esterilizada" : "sin esterilizar",
+                Utilidades.estado(mascota.estado),
+                mascota.historia);
+        voz.speak(ficha, TextToSpeech.QUEUE_FLUSH, null, "ficha_" + mascota.id);
+    }
+
+    private String obtenerEspecie() {
+        if (mascota.especie != null && !mascota.especie.trim().isEmpty()) {
+            return mascota.especie;
+        }
+        switch (mascota.especieId) {
+            case 1:
+                return "perro";
+            case 2:
+                return "gato";
+            default:
+                return "mascota";
+        }
+    }
+
     private void pintar() {
         ((TextView) findViewById(R.id.detalleNombre)).setText(mascota.nombre);
-        ((TextView) findViewById(R.id.detalleEspecie)).setText("Especie: " + mascota.especieId);
+        ((TextView) findViewById(R.id.detalleEspecie)).setText("Especie: " + obtenerEspecie());
         ((TextView) findViewById(R.id.detalleRaza)).setText("Raza: " + mascota.raza);
         ((TextView) findViewById(R.id.detalleEdad)).setText("Edad: " + mascota.edadMeses + " meses");
         ((TextView) findViewById(R.id.detalleSexo)).setText("Sexo: " + Utilidades.sexo(mascota.sexo));
@@ -215,12 +332,37 @@ public class DetalleActivity extends AppCompatActivity {
 
     private void verVideo() {
         String url = ApiClient.baseUrl(this) + "api/Mascotas/" + mascota.id + "/video";
-        Intent intento = new Intent(Intent.ACTION_VIEW);
-        intento.setDataAndType(Uri.parse(url), "video/mp4");
-        try {
-            startActivity(intento);
-        } catch (Exception error) {
-            Toast.makeText(this, "No hay una app para reproducir el video.", Toast.LENGTH_SHORT).show();
+
+        FrameLayout contenedor = new FrameLayout(this);
+        VideoView reproductor = new VideoView(this);
+        int altura = (int) (320 * getResources().getDisplayMetrics().density);
+        reproductor.setLayoutParams(new FrameLayout.LayoutParams(
+                android.view.WindowManager.LayoutParams.MATCH_PARENT, altura));
+        contenedor.addView(reproductor);
+
+        MediaController controles = new MediaController(this);
+        controles.setAnchorView(reproductor);
+        reproductor.setMediaController(controles);
+        reproductor.setVideoURI(Uri.parse(url));
+
+        AlertDialog dialogo = new AlertDialog.Builder(this)
+                .setTitle(R.string.ver_video)
+                .setView(contenedor)
+                .setPositiveButton(R.string.cerrar, null)
+                .create();
+
+        reproductor.setOnPreparedListener(media -> reproductor.start());
+        reproductor.setOnErrorListener((media, que, extra) -> {
+            Toast.makeText(this, R.string.video_no_disponible, Toast.LENGTH_LONG).show();
+            return true;
+        });
+        dialogo.setOnDismissListener(d -> reproductor.stopPlayback());
+        dialogo.show();
+
+        if (dialogo.getWindow() != null) {
+            dialogo.getWindow().setLayout(
+                    android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                    android.view.WindowManager.LayoutParams.WRAP_CONTENT);
         }
     }
 

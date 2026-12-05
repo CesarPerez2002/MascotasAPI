@@ -82,6 +82,47 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/escuchar_ficha"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textoVelocidad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textSize="13sp" />
+
+        <SeekBar
+            android:id="@+id/velocidadVoz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="200"
+            android:progress="100" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/botonEscuchar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/escuchar_ficha" />
+
+            <Button
+                android:id="@+id/botonDetenerLectura"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/detener_lectura" />
+        </LinearLayout>
+
         <Button
             android:id="@+id/botonEditar"
             android:layout_width="match_parent"
